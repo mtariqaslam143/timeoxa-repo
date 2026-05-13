@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeOxa | Haute Parfum</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<section class="banner">
+  <div class="banner-content">
+    <h2>Discover Luxury Scents</h2>
+    <p>Exclusive haute perfumes crafted for elegance & identity</p>
+  </div>
+</section>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#000;
+color:#fff;
+overflow-x:hidden;
+}
+
+/* ===== GOLD PARTICLES ONLY ===== */
+#particles{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:-1;
+}
+
+/* ===== HEADER ===== */
+header{
+position:fixed;
+top:0;
+width:100%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 50px;
+background:rgba(0,0,0,0.35);
+backdrop-filter:blur(18px);
+border-bottom:1px solid rgba(212,175,55,0.15);
+z-index:1000;
+}
+
+.logo{
+font-size:28px;
+font-weight:700;
+color:#d4af37;
+letter-spacing:4px;
+}
+
+nav a{
+color:#aaa;
+margin:0 15px;
+text-decoration:none;
+}
+
+nav a:hover{color:#d4af37;}
+
+/* ===== HERO ===== */
+.hero{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+
+.hero h1{
+font-size:70px;
+color:#d4af37;
+}
+
+/* ===== PRODUCTS ===== */
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:30px;
+padding:120px 50px;
+}
+
+.product{
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(212,175,55,0.1);
+padding:15px;
+border-radius:18px;
+transition:0.4s;
+}
+
+.product:hover{
+transform:translateY(-10px);
+border:1px solid rgba(212,175,55,0.4);
+}
+
+.product img{
+width:100%;
+border-radius:12px;
+}
+
+.price{color:#d4af37;margin-top:5px}
+
+/* buttons */
+button{
+width:100%;
+padding:10px;
+margin-top:8px;
+border:none;
+border-radius:8px;
+background:linear-gradient(45deg,#d4af37,#b8962e);
+cursor:pointer;
+}
+
+/* ===== CART ===== */
+.cart{
+position:fixed;
+right:-400px;
+top:0;
+width:340px;
+height:100%;
+background:#0a0a0a;
+padding:20px;
+transition:0.4s;
+z-index:2000;
+border-left:1px solid rgba(212,175,55,0.2);
+}
+
+.cart.active{right:0}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+margin:10px 0;
+}
+
+/* ===== MODAL ===== */
+.modal{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,0.9);
+z-index:3000;
+}
+
+.modal-content{
+background:#111;
+padding:25px;
+margin:5% auto;
+width:90%;
+max-width:500px;
+border-radius:15px;
+position:relative;
+}
+
+.close{
+position:absolute;
+right:15px;
+top:10px;
+font-size:22px;
+cursor:pointer;
+color:#d4af37;
+}
+
+/* Reviews */
+.review{
+font-size:13px;
+color:#bbb;
+margin-top:8px;
+}
+
+/* ===== CHECKOUT ===== */
+#checkout{
+display:none;
+padding:40px;
+}
+
+.close-checkout{
+position:absolute;
+right:20px;
+top:20px;
+font-size:22px;
+color:#d4af37;
+cursor:pointer;
+}
+
+/* WhatsApp */
+.whatsapp{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#25D366;
+padding:15px;
+border-radius:50%;
+font-size:22px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<header>
+<div class="logo">TIMEOXA</div>
+<nav>
+<a href="#">Home</a>
+<a href="#products">Shop</a>
+</nav>
+<div onclick="toggleCart()" style="cursor:pointer">🛒 (<span id="count">0</span>)</div>
+</header>
+
+<section class="hero">
+<h1>Luxury Perfume</h1>
+<p>Where scent becomes identity</p>
+</section>
+
+<section class="products" id="products"></section>
+
+<!-- CART -->
+<div class="cart" id="cartBox">
+<h2 style="color:#d4af37">Cart</h2>
+<div id="cartItems"></div>
+<h3 id="total"></h3>
+<button onclick="openCheckout()">Checkout</button>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal" id="modal">
+<div class="modal-content">
+<span class="close" onclick="closeModal()">×</span>
+<h2 id="modalTitle"></h2>
+<img id="modalImg" style="width:100%;border-radius:10px">
+<p id="modalDesc" style="color:#bbb;margin-top:10px"></p>
+<p id="modalPrice"></p>
+<div id="modalReviews"></div>
+<input id="qty" type="number" value="1" min="1">
+<button onclick="addFromModal()">Add to Cart</button>
+</div>
+</div>
+
+<!-- CHECKOUT -->
+<section id="checkout">
+<span class="close-checkout" onclick="closeCheckout()">×</span>
+<h2 style="color:#d4af37">Checkout</h2>
+
+<input id="name" placeholder="Full Name">
+<input id="phone" placeholder="Phone">
+<input id="city" placeholder="City">
+<textarea id="address" placeholder="Address"></textarea>
+
+<div id="orderSummary"></div>
+<h3 id="orderTotal"></h3>
+
+<button onclick="placeOrder()">Place Order</button>
+</section>
+
+<div class="whatsapp" onclick="window.open('https://wa.me/92194673094')">💬</div>
+
+<script>
+
+/* ===== PRODUCTS DATA (UPGRADED) ===== */
+const phone="92194673094";
+
+const products=[
+{id:1,name:"Wanter Rush",price:2999,img:"https://i.postimg.cc/63Nf7kDS/IMG-20250814-WA0012.jpg"},
+{id:2,name:"Fresh Boss Perfume",price:4999,img:"https://i.postimg.cc/zfhkGzPp/fresh-boss-perfume-for-men-inspired-by-office-for-men-pakistan-jpg.png"},
+{id:3,name:"Legend Essence",price:3499,img:"https://i.postimg.cc/8PCBrB0N/Wanted.png"},
+{id:4,name:"Flora Dusk",price:3499,img:"https://i.postimg.cc/tJFTsfGt/flora-dusk-romantic-floral-perfume-for-women-inspired-by-gucci-flora-pakistan.png"},
+{id:5,name:"Imperial Oud",price:3499,img:"https://i.postimg.cc/d1mmGWFY/Imperial-Oud-A-Regal-Woody-Signature-Inspired-by-Royal-Oud.png"}
+];
+
+
+let cart=[];
+let current=null;
+
+/* ===== PRODUCTS UI ===== */
+const container=document.getElementById("products");
+
+products.forEach(p=>{
+container.innerHTML+=`
+<div class="product">
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p class="price">Rs ${p.price}</p>
+
+<button onclick="viewProduct(${p.id})">View Details</button>
+<button onclick="addQuick(${p.id})">Add to Cart</button>
+</div>`;
+});
+
+/* ===== VIEW PRODUCT ===== */
+function viewProduct(id){
+current=products.find(p=>p.id===id);
+
+modal.style.display="block";
+modalTitle.innerText=current.name;
+modalImg.src=current.img;
+modalDesc.innerText=current.desc;
+modalPrice.innerText="Rs "+current.price;
+
+let rev="";
+current.reviews.forEach(r=>{
+rev+=`<div class="review">⭐ ${r}</div>`;
+});
+modalReviews.innerHTML=rev;
+}
+
+function closeModal(){
+modal.style.display="none";
+}
+
+/* ===== CART ===== */
+function addQuick(id){
+let p=products.find(x=>x.id===id);
+cart.push(p);
+updateCart();
+}
+
+function addFromModal(){
+let q=parseInt(qty.value);
+for(let i=0;i<q;i++) cart.push(current);
+updateCart();
+closeModal();
+}
+
+function toggleCart(){
+cartBox.classList.toggle("active");
+}
+
+function updateCart(){
+count.innerText=cart.length;
+
+let html="",total=0;
+
+cart.forEach(i=>{
+total+=i.price;
+html+=`<div class="cart-item"><span>${i.name}</span><span>Rs ${i.price}</span></div>`;
+});
+
+cartItems.innerHTML=html;
+totalEl.innerText="Total: Rs "+total;
+}
+
+const totalEl=document.getElementById("total");
+
+/* ===== CHECKOUT ===== */
+function openCheckout(){
+checkout.style.display="block";
+
+let total=0,html="";
+cart.forEach(i=>{
+total+=i.price;
+html+=`${i.name} - Rs ${i.price}<br>`;
+});
+
+orderSummary.innerHTML=html;
+orderTotal.innerText="Total: Rs "+total;
+}
+
+function closeCheckout(){
+checkout.style.display="none";
+}
+
+function placeOrder(){
+let msg="🛍️ TIMEOXA ORDER\n\n";
+
+msg+=`Name: ${name.value}\nPhone: ${phone}\nCity: ${city.value}\nAddress: ${address.value}\n\n`;
+
+let total=0;
+cart.forEach(i=>{
+total+=i.price;
+msg+=`${i.name} - Rs ${i.price}\n`;
+});
+
+msg+=`\nTotal: Rs ${total}`;
+
+window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`);
+}
+
+/* ===== GOLD PARTICLES ===== */
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+class Particle{
+constructor(){
+this.x=Math.random()*canvas.width;
+this.y=Math.random()*canvas.height;
+this.size=Math.random()*2;
+this.speedY=0.5;
+this.opacity=Math.random()*0.5;
+}
+
+update(){
+this.y-=this.speedY;
+if(this.y<0) this.y=canvas.height;
+}
+
+draw(){
+ctx.fillStyle=`rgba(212,175,55,${this.opacity})`;
+ctx.beginPath();
+ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+ctx.fill();
+}
+}
+
+let particles=[];
+for(let i=0;i<120;i++) particles.push(new Particle());
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+particles.forEach(p=>{p.update();p.draw();});
+requestAnimationFrame(animate);
+}
+animate();
+
+window.addEventListener("resize",()=>{
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+});
+
+</script>
+
+</body>
+</html>
